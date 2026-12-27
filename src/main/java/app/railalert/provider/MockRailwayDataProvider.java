@@ -6,17 +6,15 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
+import app.railalert.model.DataSourceType;
 import app.railalert.model.TrainJourney;
 
 @Component
 public class MockRailwayDataProvider implements RailwayDataProvider {
 
     @Override
-    public List<TrainJourney> searchTrains(String sourceCode,
-            String destinationCode, LocalDate journeyDate) {
-
+    public List<TrainJourney> searchTrains(String sourceCode, String destinationCode, LocalDate journeyDate) {
         List<TrainJourney> trains = List.of(
-
             new TrainJourney("90001", "Demo Express",
                 "HWH", "NDLS",
                 journeyDate.atTime(16, 0),
@@ -47,4 +45,9 @@ public class MockRailwayDataProvider implements RailwayDataProvider {
 
         return matchingTrains;
     }
+
+	@Override
+	public DataSourceType getDataSourceType() {
+		return DataSourceType.SIMULATED;
+	}
 }
