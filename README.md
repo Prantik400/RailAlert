@@ -20,14 +20,17 @@ ticket booking services.
 
 ## Current Progress
 
-- Spring Boot project initialized
-- REST API implemented
-- Application status endpoint available
-- JSON responses using DTOs
+- Spring Boot backend initialized
+- REST API and DTO implementation
+- Layered and loosely coupled architecture
+- Simulated train search API
+- Input validation and global exception handling
+- Automated testing using JUnit, Mockito and MockMvc
+- 14 automated tests passing successfully
 
 ## Planned Features
 
-- Train search
+- Live railway API integration
 - Ticket availability tracking
 - User registration and authentication
 - Chart-based monitoring

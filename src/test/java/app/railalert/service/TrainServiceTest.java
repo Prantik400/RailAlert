@@ -14,6 +14,15 @@ import org.junit.jupiter.api.Test;
 import app.railalert.exception.InvalidTrainSearchException;
 import app.railalert.provider.RailwayDataProvider;
 
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+
+import java.util.List;
+
+import app.railalert.dto.TrainSearchResponse;
+import app.railalert.model.DataSourceType;
+import app.railalert.model.TrainJourney;
+
 class TrainServiceTest {
 
     private RailwayDataProvider provider;
@@ -41,5 +50,113 @@ class TrainServiceTest {
                 exception.getMessage());
 
         verifyNoInteractions(provider);
+    }
+    
+    @Test
+    void shouldRejectEmptySource() {
+
+        LocalDate journeyDate =
+                LocalDate.now(ZoneId.of("Asia/Kolkata")).plusDays(1);
+
+        InvalidTrainSearchException exception = assertThrows(
+                InvalidTrainSearchException.class,
+                () -> trainService.searchTrains(
+                        "", "NDLS", journeyDate));
+
+        assertEquals(
+                "Source station is required.",
+                exception.getMessage());
+
+        verifyNoInteractions(provider);
+    }
+    
+    @Test
+    void shouldRejectEmptyDestination() {
+
+        LocalDate journeyDate =
+                LocalDate.now(ZoneId.of("Asia/Kolkata")).plusDays(1);
+
+        InvalidTrainSearchException exception = assertThrows(
+                InvalidTrainSearchException.class,
+                () -> trainService.searchTrains(
+                        "HWH", "", journeyDate));
+
+        assertEquals(
+                "Destination station is required.",
+                exception.getMessage());
+
+        verifyNoInteractions(provider);
+    }
+    
+    @Test
+    void shouldRejectPastJourneyDate() {
+
+        LocalDate journeyDate =
+                LocalDate.now(ZoneId.of("Asia/Kolkata")).minusDays(1);
+
+        InvalidTrainSearchException exception = assertThrows(
+                InvalidTrainSearchException.class,
+                () -> trainService.searchTrains(
+                        "HWH", "NDLS", journeyDate));
+
+        assertEquals(
+                "Journey date cannot be in the past.",
+                exception.getMessage());
+
+        verifyNoInteractions(provider);
+    }
+    
+    @Test
+    void shouldRejectMissingJourneyDate() {
+
+        LocalDate journeyDate =
+                null;
+
+        InvalidTrainSearchException exception = assertThrows(
+                InvalidTrainSearchException.class,
+                () -> trainService.searchTrains(
+                        "HWH", "NDLS", journeyDate));
+
+        assertEquals(
+                "Journey date is required.",
+                exception.getMessage());
+
+        verifyNoInteractions(provider);
+    }
+    
+    @Test
+    void shouldReturnMatchingTrainsForValidSearch() {
+
+        LocalDate journeyDate =
+                LocalDate.now(ZoneId.of("Asia/Kolkata")).plusDays(1);
+
+        TrainJourney train = new TrainJourney(
+                "90003",
+                "Demo Mail",
+                "HWH",
+                "SMVT",
+                journeyDate.atTime(20, 0),
+                journeyDate.plusDays(2).atTime(6, 0));
+
+        when(provider.searchTrains("HWH", "SMVT", journeyDate))
+                .thenReturn(List.of(train));
+
+        when(provider.getDataSourceType())
+                .thenReturn(DataSourceType.SIMULATED);
+
+        TrainSearchResponse response = trainService.searchTrains(
+                "HWH", "SMVT", journeyDate);
+
+        assertEquals(1, response.getCount());
+
+        assertEquals(DataSourceType.SIMULATED,
+                response.getDataSource());
+
+        assertEquals("90003",
+                response.getTrains().get(0).getTrainNumber());
+
+        verify(provider).searchTrains("HWH", "SMVT", journeyDate);
+
+        verify(provider).getDataSourceType();
     }
 }
