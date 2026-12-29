@@ -1,6 +1,7 @@
 package app.railalert.provider;
 
 import java.time.LocalDate;
+import app.railalert.model.TravelClass;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,18 +19,36 @@ public class MockRailwayDataProvider implements RailwayDataProvider {
             new TrainJourney("90001", "Demo Express",
                 "HWH", "NDLS",
                 journeyDate.atTime(16, 0),
-                journeyDate.plusDays(1).atTime(9, 0)),
+                journeyDate.plusDays(1).atTime(9, 0),
+                List.of(
+                    TravelClass.SLEEPER,
+                    TravelClass.AC_3_TIER,
+                    TravelClass.AC_2_TIER
+                		)
+                ),
 
             new TrainJourney("90002", "Demo Superfast",
                 "HWH", "NDLS",
                 journeyDate.atTime(18, 0),
-                journeyDate.plusDays(1).atTime(13, 0)),
+                journeyDate.plusDays(1).atTime(13, 0),
+                List.of(
+                    TravelClass.AC_3_TIER,
+                    TravelClass.AC_2_TIER,
+                    TravelClass.FIRST_AC
+                    	)
+                    ),
 
             new TrainJourney("90003", "Demo Mail",
                 "HWH", "SMVT",
                 journeyDate.atTime(20, 0),
-                journeyDate.plusDays(2).atTime(6, 0))
-        );
+                journeyDate.plusDays(2).atTime(6, 0),
+                List.of(
+                    TravelClass.SLEEPER,
+                    TravelClass.AC_3_TIER_ECONOMY,
+                    TravelClass.AC_3_TIER
+                		)
+                )
+            );
 
         List<TrainJourney> matchingTrains = new ArrayList<>();
 

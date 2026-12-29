@@ -1,6 +1,8 @@
 package app.railalert.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import app.railalert.model.TravelClass;
+
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -136,7 +138,13 @@ class TrainServiceTest {
                 "HWH",
                 "SMVT",
                 journeyDate.atTime(20, 0),
-                journeyDate.plusDays(2).atTime(6, 0));
+                journeyDate.plusDays(2).atTime(6, 0),
+                List.of(
+                        TravelClass.SLEEPER,
+                        TravelClass.AC_3_TIER_ECONOMY,
+                        TravelClass.AC_3_TIER
+                		)
+        		);
 
         when(provider.searchTrains("HWH", "SMVT", journeyDate))
                 .thenReturn(List.of(train));
@@ -154,6 +162,15 @@ class TrainServiceTest {
 
         assertEquals("90003",
                 response.getTrains().get(0).getTrainNumber());
+        
+        assertEquals(
+        	    List.of(
+        	        TravelClass.SLEEPER,
+        	        TravelClass.AC_3_TIER_ECONOMY,
+        	        TravelClass.AC_3_TIER
+        	    ),
+        	    response.getTrains().get(0).getSupportedClasses()
+        	);
 
         verify(provider).searchTrains("HWH", "SMVT", journeyDate);
 
