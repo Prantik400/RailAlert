@@ -1,5 +1,11 @@
 package app.railalert.provider;
 
+import java.util.Optional;
+
+import app.railalert.model.TicketAvailability;
+import app.railalert.model.TravelClass;
+import app.railalert.model.BookingQuota;
+
 import java.time.LocalDate;
 import app.railalert.model.DataSourceType;
 import java.util.List;
@@ -11,4 +17,11 @@ public interface RailwayDataProvider {
 			String destinationCode, 
 			LocalDate journeyDate);
 	abstract DataSourceType getDataSourceType();
+	abstract Optional<TicketAvailability> getTicketAvailability(
+	        String trainNumber,
+	        String sourceCode,
+	        String destinationCode,
+	        LocalDate journeyDate,
+	        TravelClass travelClass,
+	        BookingQuota quota);
 }

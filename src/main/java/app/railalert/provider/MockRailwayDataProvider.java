@@ -1,13 +1,19 @@
 package app.railalert.provider;
 
 import java.time.LocalDate;
+
+import app.railalert.model.AvailabilityStatus;
+
 import app.railalert.model.TravelClass;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
+import app.railalert.model.BookingQuota;
 import app.railalert.model.DataSourceType;
+import app.railalert.model.TicketAvailability;
 import app.railalert.model.TrainJourney;
 
 @Component
@@ -68,5 +74,74 @@ public class MockRailwayDataProvider implements RailwayDataProvider {
 	@Override
 	public DataSourceType getDataSourceType() {
 		return DataSourceType.SIMULATED;
+	}
+
+	@Override
+	public Optional<TicketAvailability> getTicketAvailability(String trainNumber, String sourceCode,
+			String destinationCode, LocalDate journeyDate, TravelClass travelClass, BookingQuota quota) {
+		List<TicketAvailability> availabilityRecords = List.of(
+
+			    new TicketAvailability(
+			        "90001", "HWH", "NDLS", journeyDate,
+			        TravelClass.SLEEPER,
+			        BookingQuota.GENERAL,
+			        AvailabilityStatus.AVAILABLE,
+			        24
+			    ),
+
+			    new TicketAvailability(
+			        "90001", "HWH", "NDLS", journeyDate,
+			        TravelClass.AC_3_TIER,
+			        BookingQuota.GENERAL,
+			        AvailabilityStatus.RAC,
+			        8
+			    ),
+			    
+			    new TicketAvailability(
+				    "90001", "HWH", "NDLS", journeyDate,
+				    TravelClass.AC_2_TIER,
+			        BookingQuota.GENERAL,
+	    	        AvailabilityStatus.WAITLIST,
+			        12
+			    ),
+			    
+			    new TicketAvailability(
+				    "90001", "HWH", "NDLS", journeyDate,
+				    TravelClass.AC_3_TIER,
+				    BookingQuota.TATKAL,
+				    AvailabilityStatus.WAITLIST,
+			        5
+			    ),
+			    
+			    new TicketAvailability(
+					"90002", "HWH", "NDLS", journeyDate,
+					TravelClass.FIRST_AC,
+				    BookingQuota.GENERAL,
+				    AvailabilityStatus.AVAILABLE,
+			        2
+			    ),
+			    
+			    new TicketAvailability(
+					"90003", "HWH", "SMVT", journeyDate,
+					TravelClass.AC_3_TIER_ECONOMY,
+				    BookingQuota.GENERAL,
+			        AvailabilityStatus.AVAILABLE,
+				    16
+			    )
+			);
+		for (TicketAvailability record : availabilityRecords) {
+
+		    if (record.getTrainNumber().equals(trainNumber)
+		            && record.getSourceCode().equalsIgnoreCase(sourceCode)
+		            && record.getDestinationCode().equalsIgnoreCase(destinationCode)
+		            && record.getJourneyDate().equals(journeyDate)
+		            && record.getTravelClass() == travelClass
+		            && record.getQuota() == quota) {
+
+		        return Optional.of(record);
+		    }
+		}
+
+		return Optional.empty();
 	}
 }
