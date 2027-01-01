@@ -57,4 +57,17 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(error);
     }
+    
+    @ExceptionHandler(InvalidTicketAvailabilityException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidTicketAvailability(
+            InvalidTicketAvailabilityException exception) {
+
+        ApiErrorResponse error = new ApiErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                exception.getMessage());
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(error);
+    }
 }
